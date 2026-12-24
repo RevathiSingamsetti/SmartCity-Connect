@@ -1,0 +1,794 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCity Connect</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f4f6fb;
+            font-family: 'Inter', sans-serif;
+            color: #202b45;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            background: #172554;
+            color: white;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 40px;
+        }
+
+        .brand i { color: #60a5fa; margin-right: 10px; }
+
+        .menu-label {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 25px 12px 12px;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: #cbd5e1;
+            padding: 13px 14px;
+            border-radius: 9px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-link i { width: 25px; }
+
+        .nav-link:hover, .nav-link.active {
+            color: white;
+            background: #2563eb;
+        }
+
+        .main { margin-left: 250px; padding: 30px 38px; }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .topbar h4 { font-weight: 800; margin: 0; }
+
+        .admin {
+            background: white;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .hero {
+            background: linear-gradient(115deg, #1d4ed8, #6366f1);
+            padding: 30px;
+            border-radius: 18px;
+            color: white;
+            margin-bottom: 27px;
+        }
+
+        .hero h2 { font-weight: 800; }
+        .hero p { color: #dbeafe; margin: 8px 0 0; }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(30,50,90,.05);
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        .blue { background: #dbeafe; color: #2563eb; }
+        .orange { background: #ffedd5; color: #ea580c; }
+        .purple { background: #ede9fe; color: #7c3aed; }
+        .green { background: #dcfce7; color: #16a34a; }
+
+        .stat-card h3 { font-size: 29px; font-weight: 800; margin-bottom: 5px; }
+        .stat-card p { color: #64748b; font-size: 13px; margin: 0; }
+
+        .section-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(30,50,90,.05);
+            margin-bottom: 25px;
+        }
+
+        .section-title { font-size: 17px; font-weight: 800; margin-bottom: 20px; }
+
+        .form-control, .form-select {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .table { font-size: 13px; vertical-align: middle; }
+
+        .table thead th {
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            background: #f8fafc;
+            padding: 15px;
+        }
+
+        .table td { padding: 14px; }
+
+        .status-select {
+            border: none;
+            border-radius: 7px;
+            padding: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eff6ff;
+        }
+
+        .chart-box { height: 290px; position: relative; }
+        .chart-box canvas { max-height: 290px; }
+
+        .tracking-result {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 20px;
+            background: #f8fafc;
+        }
+
+        .tracking-status {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .hidden { display: none; }
+        .page-section { scroll-margin-top: 20px; }
+
+        .footer {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar { width: 75px; padding: 25px 10px; }
+            .brand { font-size: 0; text-align: center; }
+            .brand i { font-size: 23px; margin: 0; }
+            .nav-link { text-align: center; font-size: 0; }
+            .nav-link i { font-size: 17px; }
+            .menu-label { display: none; }
+            .main { margin-left: 75px; padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand"><i class="fa-solid fa-city"></i> SmartCity</div>
+
+    <div class="menu-label">MAIN MENU</div>
+
+    <a class="nav-link active" href="#overview">
+        <i class="fa-solid fa-house"></i> Overview
+    </a>
+
+    <a class="nav-link" href="#report">
+        <i class="fa-solid fa-file-circle-plus"></i> Report Issue
+    </a>
+
+    <a class="nav-link" href="#tracking">
+        <i class="fa-solid fa-magnifying-glass-location"></i> Track Issue
+    </a>
+
+    <a class="nav-link" href="#manage">
+        <i class="fa-solid fa-list-check"></i> Manage Issues
+    </a>
+
+    <a class="nav-link" href="#analytics">
+        <i class="fa-solid fa-chart-pie"></i> Analytics
+    </a>
+
+    <div class="menu-label">SYSTEM</div>
+
+    <a class="nav-link" href="#overview">
+        <i class="fa-solid fa-gear"></i> Dashboard
+    </a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h4>Dashboard Overview</h4>
+            <small class="text-secondary">Monitor and manage city services</small>
+        </div>
+        <div class="admin">
+            <i class="fa-solid fa-user-shield text-primary me-2"></i>
+            Administrator
+        </div>
+    </div>
+
+    <section id="overview" class="page-section">
+        <div class="hero">
+            <h2>Welcome to SmartCity Connect 👋</h2>
+            <p>Making our city smarter, cleaner and better through technology.</p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3 id="totalCount">0</h3>
+                    <p>Total Reported Issues</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
+                    <h3 id="pendingCount">0</h3>
+                    <p>Pending Issues</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-spinner"></i></div>
+                    <h3 id="progressCount">0</h3>
+                    <p>In Progress</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                    <h3 id="resolvedCount">0</h3>
+                    <p>Resolved Issues</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="report" class="section-card page-section">
+        <h5 class="section-title">
+            <i class="fa-solid fa-file-circle-plus text-primary me-2"></i>
+            Report a New City Issue
+        </h5>
+
+        <form id="issueForm">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Issue Title</label>
+                    <input type="text" class="form-control" id="title"
+                           placeholder="Example: Damaged road near bus stand" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Category</label>
+                    <select class="form-select" id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Road Damage">Road Damage</option>
+                        <option value="Garbage">Garbage</option>
+                        <option value="Streetlight">Streetlight</option>
+                        <option value="Water Leakage">Water Leakage</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" id="description" rows="3"
+                              placeholder="Describe the issue..." required></textarea>
+                </div>
+
+                <div class="col-md-8">
+                    <label class="form-label">Location</label>
+
+                    <input type="text" class="form-control mb-2" id="location"
+                           placeholder="Enter the issue location manually" required>
+
+                    <button type="button" class="btn btn-outline-primary btn-sm"
+                            onclick="getCurrentLocation()">
+                        <i class="fa-solid fa-location-crosshairs me-2"></i>
+                        Use My Current Location
+                    </button>
+
+                    <small id="locationMessage" class="d-block mt-2 text-secondary">
+                        You can enter a location or use GPS detection.
+                    </small>
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa-solid fa-paper-plane me-2"></i> Submit Report
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section id="tracking" class="section-card page-section">
+        <h5 class="section-title">
+            <i class="fa-solid fa-magnifying-glass-location text-primary me-2"></i>
+            Track Your Complaint
+        </h5>
+
+        <p class="text-secondary small">
+            Enter your complaint ID to check the latest status of your reported issue.
+        </p>
+
+        <form id="trackingForm">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <input type="number" min="1" class="form-control"
+                           id="trackingId" placeholder="Enter your Issue ID" required>
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa-solid fa-search me-2"></i> Track Complaint
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div id="trackingResult" class="tracking-result hidden"></div>
+    </section>
+
+    <section id="manage" class="section-card page-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="section-title mb-0">
+                <i class="fa-solid fa-list-check text-primary me-2"></i>
+                Issue Management
+            </h5>
+
+            <button class="btn btn-outline-primary btn-sm" onclick="loadIssues()">
+                <i class="fa-solid fa-rotate me-1"></i> Refresh
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="issueTable">
+                    <tr><td colspan="6" class="text-center">Loading issues...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="analytics" class="page-section">
+        <h5 class="section-title mb-3">
+            <i class="fa-solid fa-chart-line text-primary me-2"></i>
+            City Analytics & Reports
+        </h5>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="section-card">
+                    <h6 class="section-title">Issues by Category</h6>
+                    <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="section-card">
+                    <h6 class="section-title">Issue Status Overview</h6>
+                    <div class="chart-box"><canvas id="statusChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="section-card">
+                    <h6 class="section-title">Reported Issues Trend</h6>
+                    <div class="chart-box"><canvas id="trendChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer">
+        © 2026 SmartCity Connect | Smart Solutions for Better Cities
+    </div>
+
+</main>
+
+<script>
+    const API = "/api/issues";
+
+    let issues = [];
+    let categoryChart = null;
+    let statusChart = null;
+    let trendChart = null;
+
+    // AUTOMATIC GPS LOCATION
+    function getCurrentLocation() {
+        const message = document.getElementById("locationMessage");
+        const locationInput = document.getElementById("location");
+
+        if (!navigator.geolocation) {
+            message.textContent = "Your browser does not support location detection.";
+            message.className = "d-block mt-2 text-danger";
+            return;
+        }
+
+        message.textContent = "Detecting your current location... Please wait.";
+        message.className = "d-block mt-2 text-primary";
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                locationInput.value =
+                    "Latitude: " + latitude.toFixed(6) +
+                    ", Longitude: " + longitude.toFixed(6);
+
+                message.textContent = "Location detected successfully!";
+                message.className = "d-block mt-2 text-success";
+            },
+
+            function(error) {
+                let errorMessage = "Unable to detect your location.";
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    errorMessage = "Location permission denied. Please allow location access in your browser.";
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    errorMessage = "Your location is currently unavailable.";
+                } else if (error.code === error.TIMEOUT) {
+                    errorMessage = "Location request timed out. Please try again.";
+                }
+
+                message.textContent = errorMessage;
+                message.className = "d-block mt-2 text-danger";
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
+
+    // REPORT ISSUE
+    document.getElementById("issueForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const issue = {
+            title: document.getElementById("title").value,
+            category: document.getElementById("category").value,
+            description: document.getElementById("description").value,
+            location: document.getElementById("location").value
+        };
+
+        try {
+            const response = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(issue)
+            });
+
+            if (!response.ok) throw new Error("Unable to submit issue");
+
+            const savedIssue = await response.json();
+
+            alert("Issue reported successfully! Your Issue ID is: " + savedIssue.id);
+
+            document.getElementById("issueForm").reset();
+            document.getElementById("locationMessage").textContent =
+                "You can enter a location or use GPS detection.";
+
+            loadIssues();
+
+        } catch (error) {
+            alert("Error submitting issue. Please check whether the server is running.");
+            console.error(error);
+        }
+    });
+
+    // CITIZEN COMPLAINT TRACKING
+    document.getElementById("trackingForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const id = document.getElementById("trackingId").value;
+        const result = document.getElementById("trackingResult");
+
+        result.classList.remove("hidden");
+        result.innerHTML = "<p>Searching for your complaint...</p>";
+
+        try {
+            const response = await fetch(`${API}/${id}`);
+
+            if (!response.ok) throw new Error("Tracking request failed");
+
+            const issue = await response.json();
+
+            if (!issue || !issue.id) {
+                result.innerHTML = '<div class="text-danger">Complaint not found. Please check your Issue ID.</div>';
+                return;
+            }
+
+            const statusLabel = {
+                PENDING: "Pending",
+                IN_PROGRESS: "In Progress",
+                RESOLVED: "Resolved"
+            };
+
+            result.innerHTML = `
+                <h6 class="fw-bold mb-3">Complaint Details</h6>
+                <p><strong>Issue ID:</strong> #${issue.id}</p>
+                <p><strong>Title:</strong> ${escapeHTML(issue.title)}</p>
+                <p><strong>Category:</strong> ${escapeHTML(issue.category)}</p>
+                <p><strong>Description:</strong> ${escapeHTML(issue.description)}</p>
+                <p><strong>Location:</strong> ${escapeHTML(issue.location)}</p>
+                <p><strong>Reported On:</strong> ${issue.createdAt ? new Date(issue.createdAt).toLocaleString("en-IN") : "Not available"}</p>
+                <p class="mb-0"><strong>Current Status:</strong>
+                    <span class="tracking-status">${statusLabel[issue.status] || escapeHTML(issue.status)}</span>
+                </p>
+            `;
+
+        } catch (error) {
+            result.innerHTML = '<div class="text-danger">Unable to find this complaint. Please try again.</div>';
+            console.error(error);
+        }
+    });
+
+    // LOAD ISSUES
+    async function loadIssues() {
+        try {
+            const response = await fetch(API);
+            if (!response.ok) throw new Error("Could not load issues");
+
+            issues = await response.json();
+
+            displayIssues();
+            updateStatistics();
+            updateCharts();
+
+        } catch (error) {
+            console.error(error);
+            document.getElementById("issueTable").innerHTML =
+                '<tr><td colspan="6" class="text-center text-danger">Unable to load issues. Check the server.</td></tr>';
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function displayIssues() {
+        const table = document.getElementById("issueTable");
+
+        if (issues.length === 0) {
+            table.innerHTML = '<tr><td colspan="6" class="text-center text-secondary">No issues reported yet.</td></tr>';
+            return;
+        }
+
+        table.innerHTML = issues.map(issue => `
+            <tr>
+                <td>#${issue.id}</td>
+                <td><strong>${escapeHTML(issue.title)}</strong></td>
+                <td>${escapeHTML(issue.category)}</td>
+                <td>${escapeHTML(issue.location)}</td>
+                <td>
+                    <select class="status-select"
+                        onchange="updateStatus(${issue.id}, this.value)">
+                        <option value="PENDING" ${issue.status === "PENDING" ? "selected" : ""}>Pending</option>
+                        <option value="IN_PROGRESS" ${issue.status === "IN_PROGRESS" ? "selected" : ""}>In Progress</option>
+                        <option value="RESOLVED" ${issue.status === "RESOLVED" ? "selected" : ""}>Resolved</option>
+                    </select>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger"
+                        onclick="deleteIssue(${issue.id})">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    function updateStatistics() {
+        document.getElementById("totalCount").textContent = issues.length;
+
+        document.getElementById("pendingCount").textContent =
+            issues.filter(i => i.status === "PENDING").length;
+
+        document.getElementById("progressCount").textContent =
+            issues.filter(i => i.status === "IN_PROGRESS").length;
+
+        document.getElementById("resolvedCount").textContent =
+            issues.filter(i => i.status === "RESOLVED").length;
+    }
+
+    async function updateStatus(id, status) {
+        try {
+            const response = await fetch(
+                `${API}/${id}/status?status=${encodeURIComponent(status)}`,
+                { method: "PUT" }
+            );
+
+            if (!response.ok) throw new Error("Status update failed");
+
+            await loadIssues();
+        } catch (error) {
+            alert("Unable to update status.");
+            console.error(error);
+            loadIssues();
+        }
+    }
+
+    async function deleteIssue(id) {
+        if (!confirm("Are you sure you want to delete this issue?")) return;
+
+        try {
+            const response = await fetch(`${API}/${id}`, { method: "DELETE" });
+            if (!response.ok) throw new Error("Delete failed");
+
+            alert("Issue deleted successfully!");
+            loadIssues();
+
+        } catch (error) {
+            alert("Unable to delete issue.");
+            console.error(error);
+        }
+    }
+
+    // ANALYTICS CHARTS
+    function updateCharts() {
+        const categories = ["Road Damage", "Garbage", "Streetlight", "Water Leakage", "Other"];
+
+        const categoryValues = categories.map(category =>
+            issues.filter(i => i.category === category).length
+        );
+
+        const statusValues = [
+            issues.filter(i => i.status === "PENDING").length,
+            issues.filter(i => i.status === "IN_PROGRESS").length,
+            issues.filter(i => i.status === "RESOLVED").length
+        ];
+
+        if (categoryChart) categoryChart.destroy();
+        if (statusChart) statusChart.destroy();
+        if (trendChart) trendChart.destroy();
+
+        categoryChart = new Chart(document.getElementById("categoryChart"), {
+            type: "bar",
+            data: {
+                labels: categories,
+                datasets: [{
+                    label: "Number of Issues",
+                    data: categoryValues,
+                    backgroundColor: ["#3b82f6", "#f97316", "#8b5cf6", "#14b8a6", "#94a3b8"],
+                    borderRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        statusChart = new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Pending", "In Progress", "Resolved"],
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: ["#f59e0b", "#8b5cf6", "#22c55e"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom" } }
+            }
+        });
+
+        const trendMap = {};
+
+        issues.forEach(issue => {
+            const date = issue.createdAt
+                ? new Date(issue.createdAt).toLocaleDateString("en-IN")
+                : "Date unavailable";
+
+            trendMap[date] = (trendMap[date] || 0) + 1;
+        });
+
+        trendChart = new Chart(document.getElementById("trendChart"), {
+            type: "line",
+            data: {
+                labels: Object.keys(trendMap),
+                datasets: [{
+                    label: "Reported Issues",
+                    data: Object.values(trendMap),
+                    borderColor: "#2563eb",
+                    backgroundColor: "rgba(37,99,235,0.12)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
+
+    loadIssues();
+</script>
+
+</body>
+</html>
